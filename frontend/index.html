@@ -1,0 +1,1630 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="description"
+    content="TruthLens helps you find published fact-check reviews and examine their evidence."
+  >
+
+  <title>TruthLens | Verify Before You Believe</title>
+
+
+  <style>
+
+    /* ----------------------------------------
+       1. Global styling
+    ---------------------------------------- */
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: #edf2ff;
+      background: #0b1020;
+    }
+
+
+    /* ----------------------------------------
+       2. Header
+    ---------------------------------------- */
+
+    header {
+      padding: 24px 8%;
+      border-bottom: 1px solid #26304a;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    header span {
+      color: #79a7ff;
+    }
+
+
+    /* ----------------------------------------
+       3. Main content
+    ---------------------------------------- */
+
+    main {
+      max-width: 900px;
+      margin: 75px auto;
+      padding: 0 24px;
+    }
+
+    .tag {
+      color: #91b5ff;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0;
+      font-size: clamp(38px, 7vw, 62px);
+      line-height: 1.08;
+    }
+
+    h1 span {
+      color: #79a7ff;
+    }
+
+    .intro {
+      max-width: 650px;
+      color: #aab5cc;
+      line-height: 1.7;
+    }
+
+
+    /* ----------------------------------------
+       4. Input panel
+    ---------------------------------------- */
+
+    .panel {
+      margin-top: 35px;
+      padding: 24px;
+      background: #131c32;
+      border: 1px solid #2b3958;
+      border-radius: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 16px;
+      resize: vertical;
+      border: 1px solid #344361;
+      border-radius: 10px;
+      outline: none;
+      color: white;
+      background: #0b1020;
+      font: inherit;
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      border-color: #79a7ff;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      color: #91a0ba;
+      font-size: 12px;
+    }
+
+
+    /* ----------------------------------------
+       5. Analyze button
+    ---------------------------------------- */
+
+    button {
+      margin-top: 16px;
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 9px;
+      color: #0b1020;
+      background: #8db3ff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #b0cbff;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+
+    /* ----------------------------------------
+       6. Result container
+    ---------------------------------------- */
+
+    #result {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid #344361;
+      border-radius: 10px;
+      color: #c8d5ee;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+
+    /* ----------------------------------------
+       7. Loading indicator
+    ---------------------------------------- */
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b9d0ff;
+      font-weight: 700;
+    }
+
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2px solid #50617e;
+      border-top-color: #9fc0ff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+
+    /* ----------------------------------------
+       8. Notices and errors
+    ---------------------------------------- */
+
+    .notice {
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #202d48;
+      color: #c8d5ee;
+    }
+
+    .warning {
+      border: 1px solid #8a6b35;
+      background: #332b1c;
+      color: #f3d69b;
+    }
+
+    .error {
+      border-color: #9a4545 !important;
+      color: #ffc1c1 !important;
+      background: #351f29;
+    }
+
+
+    /* ----------------------------------------
+       9. Result cards
+    ---------------------------------------- */
+
+    .card {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid #334563;
+      border-radius: 10px;
+      background: #10192c;
+    }
+
+    .assertion-block {
+      margin-top: 16px;
+    }
+
+    .muted {
+      color: #aab5cc;
+    }
+
+
+    /* ----------------------------------------
+       10. Publisher review
+    ---------------------------------------- */
+
+    .review {
+      margin-top: 13px;
+      padding: 13px;
+      border-top: 1px solid #334155;
+    }
+
+
+    /* ----------------------------------------
+       11. Badges
+    ---------------------------------------- */
+
+    .pill {
+      display: inline-block;
+      margin: 4px 6px 4px 0;
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #263958;
+      color: #c9dcff;
+    }
+
+    .pill.supporting,
+    .pill.status-evidence_found {
+      background: #173b32;
+      color: #a9eed4;
+    }
+
+    .pill.contradicting {
+      background: #48252b;
+      color: #ffc0c5;
+    }
+
+    .pill.status-related_only {
+      background: #263958;
+      color: #c9dcff;
+    }
+
+    .pill.status-not_found {
+      background: #34364a;
+      color: #d0d2e5;
+    }
+
+    .pill.status-search_failed,
+    .pill.status-processing_failed {
+      background: #48252b;
+      color: #ffc0c5;
+    }
+
+
+    /* ----------------------------------------
+       12. Coverage progress bar
+    ---------------------------------------- */
+
+    .coverage-track {
+      width: 100%;
+      height: 9px;
+      margin-top: 12px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #0b1020;
+    }
+
+    .coverage-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: #16a36a;
+      transition: width 0.2s ease;
+    }
+
+
+    /* ----------------------------------------
+       13. Links
+    ---------------------------------------- */
+
+    a {
+      color: #8db3ff;
+    }
+
+
+    /* ----------------------------------------
+       14. Footer
+    ---------------------------------------- */
+
+    footer {
+      margin-top: 34px;
+      color: #77849e;
+      font-size: 13px;
+    }
+
+
+    /* ----------------------------------------
+       15. Responsive design
+    ---------------------------------------- */
+
+    @media (max-width: 600px) {
+
+      main {
+        margin-top: 48px;
+      }
+
+      .panel {
+        padding: 17px;
+      }
+
+      .meta {
+        flex-wrap: wrap;
+      }
+
+    }
+
+
+    /* ----------------------------------------
+       16. Reduced motion
+    ---------------------------------------- */
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+
+  <!-- ----------------------------------------
+       1. Header
+  ---------------------------------------- -->
+
+  <header>
+
+    Truth<span>Lens</span> 🔎
+
+  </header>
+
+
+  <!-- ----------------------------------------
+       2. Main content
+  ---------------------------------------- -->
+
+  <main>
+
+    <div class="tag">
+
+      Think critically. Verify confidently.
+
+    </div>
+
+
+    <h1>
+
+      Look beyond the headline.<br>
+
+      <span>Find the evidence.</span>
+
+    </h1>
+
+
+    <p class="intro">
+
+      Enter a news headline, article excerpt, or claim.
+      TruthLens searches published fact-check reviews
+      to help you examine available evidence.
+      Always read the original source before reaching
+      a conclusion.
+
+    </p>
+
+
+    <!-- ----------------------------------------
+         3. Input panel
+    ---------------------------------------- -->
+
+    <section class="panel">
+
+      <label for="claim">
+
+        What would you like to verify?
+
+      </label>
+
+
+      <textarea
+        id="claim"
+        maxlength="5000"
+        placeholder="Paste a news headline or claim here..."
+        aria-describedby="inputHelp"
+      ></textarea>
+
+
+      <div class="meta">
+
+        <span id="inputHelp">
+
+          Enter a clear factual statement
+          (maximum 5,000 characters).
+
+        </span>
+
+
+        <span id="charCount">
+
+          0 / 5,000
+
+        </span>
+
+      </div>
+
+
+      <button
+        id="analyze"
+        type="button"
+      >
+
+        Check this claim →
+
+      </button>
+
+
+      <div
+        id="result"
+        aria-live="polite"
+        aria-busy="false"
+      ></div>
+
+
+    </section>
+
+
+    <!-- ----------------------------------------
+         4. Footer
+    ---------------------------------------- -->
+
+    <footer>
+
+      TruthLens — Evidence first. Conclusions second.
+
+    </footer>
+
+
+  </main>
+
+
+
+  <!-- ----------------------------------------
+       5. JavaScript
+  ---------------------------------------- -->
+
+  <script>
+
+    "use strict";
+
+
+    // ----------------------------------------
+    // 5.1. Select HTML elements
+    // ----------------------------------------
+
+    const analyzeButton = document.getElementById(
+      "analyze"
+    );
+
+    const claimInput = document.getElementById(
+      "claim"
+    );
+
+    const resultBox = document.getElementById(
+      "result"
+    );
+
+    const charCount = document.getElementById(
+      "charCount"
+    );
+
+    const MAX_LENGTH = 5000;
+
+
+    // ----------------------------------------
+    // 5.2. Character counter
+    // ----------------------------------------
+
+    function updateCharacterCount() {
+
+      charCount.textContent =
+        `${claimInput.value.length.toLocaleString()} / ${MAX_LENGTH.toLocaleString()}`;
+
+    }
+
+
+    claimInput.addEventListener(
+      "input",
+      updateCharacterCount
+    );
+
+
+    // ----------------------------------------
+    // 5.3. Display messages safely
+    // ----------------------------------------
+
+    function showMessage(
+      message,
+      className = ""
+    ) {
+
+      resultBox.replaceChildren();
+
+      resultBox.className = className;
+
+      const paragraph = document.createElement(
+        "p"
+      );
+
+      paragraph.textContent = String(
+        message ?? ""
+      );
+
+      resultBox.appendChild(paragraph);
+
+      resultBox.style.display = "block";
+
+    }
+
+
+    // ----------------------------------------
+    // 5.4. Create safe text elements
+    // ----------------------------------------
+
+    function addText(
+      parent,
+      tag,
+      text,
+      className = ""
+    ) {
+
+      const element = document.createElement(
+        tag
+      );
+
+      element.textContent = String(
+        text ?? ""
+      );
+
+      if (className) {
+
+        element.className = className;
+
+      }
+
+      parent.appendChild(element);
+
+      return element;
+
+    }
+
+
+    // ----------------------------------------
+    // 5.5. Render an individual result card
+    // ----------------------------------------
+
+    function renderResultCard(item) {
+
+      const card = document.createElement(
+        "article"
+      );
+
+      card.className = "card";
+
+
+      // Matching information.
+
+      addText(
+        card,
+        "span",
+        item.matchType || "Potentially relevant match",
+        "pill"
+      );
+
+
+      // Reviewed claim.
+
+      addText(
+        card,
+        "p",
+        "Reviewed claim: " + (
+          item.text || "Not provided"
+        )
+      );
+
+
+      // Claimant.
+
+      if (item.claimant) {
+
+        addText(
+          card,
+          "p",
+          "Claimant: " + item.claimant,
+          "muted"
+        );
+
+      }
+
+
+      // Claim date.
+
+      if (item.claimDate) {
+
+        addText(
+          card,
+          "p",
+          "Claim date: " + item.claimDate,
+          "muted"
+        );
+
+      }
+
+
+      // Publisher reviews.
+
+      const reviews = Array.isArray(item.reviews)
+        ? item.reviews
+        : [];
+
+
+      reviews.forEach(review => {
+
+        if (
+          !review
+          || typeof review !== "object"
+        ) {
+
+          return;
+
+        }
+
+        const block = document.createElement(
+          "section"
+        );
+
+        block.className = "review";
+
+
+        addText(
+          block,
+          "p",
+          review.title || "Published fact-check"
+        );
+
+
+        addText(
+          block,
+          "p",
+          "Publisher: " + (
+            review.publisher || "Unknown publisher"
+          ),
+          "muted"
+        );
+
+
+        addText(
+          block,
+          "p",
+          "Publisher rating: " + (
+            review.rating || "Not provided"
+          )
+        );
+
+
+        // Evidence classification.
+
+        let pillClass = "pill";
+
+        if (
+          review.classification === "supporting"
+        ) {
+
+          pillClass = "pill supporting";
+
+        } else if (
+          review.classification === "contradicting"
+        ) {
+
+          pillClass = "pill contradicting";
+
+        }
+
+
+        addText(
+          block,
+          "span",
+          review.classificationLabel
+            || "Related / inconclusive",
+          pillClass
+        );
+
+
+        // Classification explanation.
+
+        if (review.explanation) {
+
+          addText(
+            block,
+            "p",
+            review.explanation,
+            "muted"
+          );
+
+        }
+
+
+        // Review date.
+
+        if (review.reviewDate) {
+
+          addText(
+            block,
+            "p",
+            "Review date: " + review.reviewDate,
+            "muted"
+          );
+
+        }
+
+
+        // Validate source link.
+
+        if (review.url) {
+
+          try {
+
+            const parsed = new URL(
+              review.url
+            );
+
+            if (
+              parsed.protocol === "https:"
+              || parsed.protocol === "http:"
+            ) {
+
+              const link = document.createElement(
+                "a"
+              );
+
+              link.href = parsed.href;
+
+              link.textContent =
+                "Read original fact-check →";
+
+              link.target = "_blank";
+
+              link.rel =
+                "noopener noreferrer";
+
+              block.appendChild(link);
+
+            }
+
+          } catch (_error) {
+
+            // Ignore malformed source URLs.
+
+          }
+
+        }
+
+
+        card.appendChild(block);
+
+      });
+
+
+      return card;
+
+    }
+
+
+    // ----------------------------------------
+    // 5.6. Render a group of results
+    // ----------------------------------------
+
+    function renderResultGroup(
+      heading,
+      description,
+      results
+    ) {
+
+      if (
+        !Array.isArray(results)
+        || results.length === 0
+      ) {
+
+        return;
+
+      }
+
+      const section = document.createElement(
+        "section"
+      );
+
+      section.style.marginTop = "24px";
+
+
+      addText(
+        section,
+        "h2",
+        heading
+      );
+
+
+      addText(
+        section,
+        "p",
+        description,
+        "muted"
+      );
+
+
+      results.forEach(item => {
+
+        section.appendChild(
+          renderResultCard(item)
+        );
+
+      });
+
+
+      resultBox.appendChild(section);
+
+    }
+
+
+    // ----------------------------------------
+    // 5.7. Main results renderer
+    // ----------------------------------------
+
+    function renderResults(data) {
+
+      if (
+        !data
+        || typeof data !== "object"
+      ) {
+
+        throw new Error(
+          "The server returned an invalid response."
+        );
+
+      }
+
+
+      resultBox.replaceChildren();
+
+      resultBox.className = "";
+
+
+      // Overall analysis message.
+
+      addText(
+        resultBox,
+        "p",
+        data.message || "Analysis completed."
+      );
+
+
+      // Display warnings.
+
+      if (data.warning) {
+
+        addText(
+          resultBox,
+          "p",
+          data.warning,
+          "notice warning"
+        );
+
+      }
+
+
+      // ----------------------------------------
+      // New assertion-level response
+      // ----------------------------------------
+
+      if (Array.isArray(data.assertions)) {
+
+        const coverage = data.coverage || {};
+
+
+        const total = Number.isFinite(
+          Number(coverage.totalAssertions)
+        )
+
+          ? Number(coverage.totalAssertions)
+
+          : data.assertions.length;
+
+
+        const covered = Number(
+          coverage.coveredAssertions || 0
+        );
+
+
+        const percent = Math.max(
+          0,
+          Math.min(
+            100,
+            Number(coverage.coveragePercent || 0)
+          )
+        );
+
+
+        // ----------------------------------------
+        // Overall coverage display
+        // ----------------------------------------
+
+        const coverageBox = document.createElement(
+          "div"
+        );
+
+        coverageBox.className = "notice";
+
+
+        addText(
+          coverageBox,
+          "strong",
+          `Evidence coverage: ${covered} of ${total} assertions (${percent}%)`
+        );
+
+
+        addText(
+          coverageBox,
+          "p",
+          "Coverage counts assertions with a supporting or contradicting published review. Related information and searches with no result are not counted. Coverage is not a truth score."
+        );
+
+
+        // Progress bar.
+
+        const track = document.createElement(
+          "div"
+        );
+
+        track.className = "coverage-track";
+
+        track.setAttribute(
+          "role",
+          "progressbar"
+        );
+
+        track.setAttribute(
+          "aria-label",
+          "Evidence coverage"
+        );
+
+        track.setAttribute(
+          "aria-valuemin",
+          "0"
+        );
+
+        track.setAttribute(
+          "aria-valuemax",
+          "100"
+        );
+
+        track.setAttribute(
+          "aria-valuenow",
+          String(percent)
+        );
+
+
+        const fill = document.createElement(
+          "div"
+        );
+
+        fill.className = "coverage-fill";
+
+        fill.style.width = `${percent}%`;
+
+        track.appendChild(fill);
+
+        coverageBox.appendChild(track);
+
+
+        // Coverage breakdown.
+
+        const counts = document.createElement(
+          "p"
+        );
+
+        counts.className = "muted";
+
+        counts.textContent =
+          `Related only: ${Number(coverage.relatedOnlyAssertions || 0)} · ` +
+          `No match: ${Number(coverage.notFoundAssertions || 0)} · ` +
+          `Search/processing failures: ${Number(coverage.failedAssertions || 0)}`;
+
+        coverageBox.appendChild(counts);
+
+        resultBox.appendChild(coverageBox);
+
+
+        // ----------------------------------------
+        // Assertion status labels
+        // ----------------------------------------
+
+        const statusLabels = {
+
+          evidence_found: "Published evidence found",
+
+          related_only: "Related information only",
+
+          not_found: "No matching review found",
+
+          search_failed: "Search could not be completed",
+
+          processing_failed: "Results could not be analyzed"
+
+        };
+
+
+        // ----------------------------------------
+        // Render individual assertions
+        // ----------------------------------------
+
+        data.assertions.forEach(
+          (assertion, index) => {
+
+            if (
+              !assertion
+              || typeof assertion !== "object"
+            ) {
+
+              return;
+
+            }
+
+
+            const section = document.createElement(
+              "section"
+            );
+
+            section.className = (
+              "card assertion-block"
+            );
+
+
+            // Assertion heading.
+
+            addText(
+              section,
+              "h2",
+              `Assertion ${assertion.index || index + 1}`
+            );
+
+
+            // Assertion text.
+
+            addText(
+              section,
+              "p",
+              assertion.text || "Assertion text unavailable"
+            );
+
+
+            // Assertion status.
+
+            const badgeClass =
+              `pill status-${assertion.status || "unknown"}`;
+
+
+            addText(
+              section,
+              "span",
+              statusLabels[assertion.status]
+                || "Status unavailable",
+              badgeClass
+            );
+
+
+            // Search errors.
+
+            if (assertion.searchError) {
+
+              addText(
+                section,
+                "p",
+                assertion.searchError,
+                "notice warning"
+              );
+
+            }
+
+
+            const evidence = Array.isArray(
+              assertion.evidenceResults
+            )
+
+              ? assertion.evidenceResults
+
+              : [];
+
+
+            const related = Array.isArray(
+              assertion.relatedResults
+            )
+
+              ? assertion.relatedResults
+
+              : [];
+
+
+            // ----------------------------------------
+            // Supporting / contradicting evidence
+            // ----------------------------------------
+
+            if (evidence.length) {
+
+              const evidenceSection =
+                document.createElement("div");
+
+              evidenceSection.style.marginTop = "16px";
+
+
+              addText(
+                evidenceSection,
+                "h3",
+                "Evidence for this assertion"
+              );
+
+
+              evidence.forEach(item => {
+
+                evidenceSection.appendChild(
+                  renderResultCard(item)
+                );
+
+              });
+
+
+              section.appendChild(evidenceSection);
+
+            }
+
+
+            // ----------------------------------------
+            // Related information
+            // ----------------------------------------
+
+            if (related.length) {
+
+              const relatedSection =
+                document.createElement("div");
+
+              relatedSection.style.marginTop = "16px";
+
+
+              addText(
+                relatedSection,
+                "h3",
+                "Related information"
+              );
+
+
+              addText(
+                relatedSection,
+                "p",
+                "These reviews concern a related subject but do not establish support or contradiction for this assertion.",
+                "muted"
+              );
+
+
+              related.forEach(item => {
+
+                relatedSection.appendChild(
+                  renderResultCard(item)
+                );
+
+              });
+
+
+              section.appendChild(relatedSection);
+
+            }
+
+
+            // ----------------------------------------
+            // No matching review
+            // ----------------------------------------
+
+            if (
+              !evidence.length
+              && !related.length
+              && !assertion.searchError
+            ) {
+
+              addText(
+                section,
+                "p",
+                "No sufficiently relevant published review was found for this assertion. This is not proof that it is true or false.",
+                "muted"
+              );
+
+            }
+
+
+            resultBox.appendChild(section);
+
+          }
+        );
+
+
+        return;
+
+      }
+
+
+      // ----------------------------------------
+      // Backward compatibility
+      // ----------------------------------------
+
+      const allResults = Array.isArray(
+        data.results
+      )
+
+        ? data.results
+
+        : [];
+
+
+      const evidenceResults = Array.isArray(
+        data.evidenceResults
+      )
+
+        ? data.evidenceResults
+
+        : allResults.map(item => ({
+
+            ...item,
+
+            reviews: (item.reviews || []).filter(
+              review => [
+                "supporting",
+                "contradicting"
+              ].includes(review.classification)
+            )
+
+          })).filter(
+            item => item.reviews.length > 0
+          );
+
+
+      const relatedResults = Array.isArray(
+        data.relatedResults
+      )
+
+        ? data.relatedResults
+
+        : allResults.map(item => ({
+
+            ...item,
+
+            reviews: (item.reviews || []).filter(
+              review => ![
+                "supporting",
+                "contradicting"
+              ].includes(review.classification)
+            )
+
+          })).filter(
+            item => item.reviews.length > 0
+          );
+
+
+      renderResultGroup(
+
+        "Evidence that addresses your claim",
+
+        "These published reviews have been classified as supporting or contradicting the submitted proposition. Their labels are preliminary interpretations of publisher ratings, not independent proof.",
+
+        evidenceResults
+
+      );
+
+
+      renderResultGroup(
+
+        "Related information",
+
+        "These published reviews discuss related subjects, but their relationship to your exact claim could not be established. Do not treat them as evidence for or against the claim.",
+
+        relatedResults
+
+      );
+
+
+      if (
+        !evidenceResults.length
+        && !relatedResults.length
+        && data.status !== "no_match"
+      ) {
+
+        addText(
+          resultBox,
+          "p",
+          "No displayable reviews were available."
+        );
+
+      }
+
+    }
+
+
+    // ----------------------------------------
+    // 5.8. Analyze submitted claim
+    // ----------------------------------------
+
+    async function analyzeClaim() {
+
+      // Prevent duplicate requests.
+
+      if (analyzeButton.disabled) {
+        return;
+      }
+
+
+      const claim = claimInput.value.trim();
+
+      resultBox.style.display = "block";
+
+      resultBox.className = "";
+
+
+      // Validate empty input.
+
+      if (!claim) {
+
+        showMessage(
+          "Please enter a claim first.",
+          "error"
+        );
+
+        claimInput.focus();
+
+        return;
+
+      }
+
+
+      // Validate maximum length.
+
+      if (claim.length > MAX_LENGTH) {
+
+        showMessage(
+          "Your claim is too long. Please keep it under 5,000 characters.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      // ----------------------------------------
+      // Loading state
+      // ----------------------------------------
+
+      analyzeButton.disabled = true;
+
+      analyzeButton.textContent = "Checking...";
+
+      resultBox.replaceChildren();
+
+
+      const loading = document.createElement(
+        "div"
+      );
+
+      loading.className = "status";
+
+
+      const spinner = document.createElement(
+        "span"
+      );
+
+      spinner.className = "spinner";
+
+      spinner.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+
+      loading.appendChild(spinner);
+
+
+      addText(
+        loading,
+        "span",
+        "Searching published fact-checks..."
+      );
+
+
+      resultBox.appendChild(loading);
+
+
+      resultBox.setAttribute(
+        "aria-busy",
+        "true"
+      );
+
+
+      // ----------------------------------------
+      // Send request to Flask
+      // ----------------------------------------
+
+      try {
+
+        const response = await fetch(
+          "/api/analyze",
+          {
+
+            method: "POST",
+
+            headers: {
+
+              "Content-Type": "application/json",
+
+              "Accept": "application/json"
+
+            },
+
+            body: JSON.stringify({
+              claim
+            })
+
+          }
+        );
+
+
+        // Parse server response.
+
+        let data;
+
+        try {
+
+          data = await response.json();
+
+        } catch (_error) {
+
+          throw new Error(
+            "The server returned an unreadable response. Please try again."
+          );
+
+        }
+
+
+        // Handle HTTP errors.
+
+        if (!response.ok) {
+
+  // Preserve assertion-level failure information.
+
+  if (
+    Array.isArray(data?.assertions) &&
+    data.assertions.length > 0
+  ) {
+
+    renderResults({
+
+      ...data,
+
+      message:
+        data.message ||
+        "The fact-check service could not complete the searches.",
+
+      warning:
+        data.warning ||
+        data.error ||
+        "Please try again later."
+
+    });
+
+    return;
+
+  }
+
+  throw new Error(
+    data?.error ||
+    `Request failed (${response.status}). Please try again.`
+  );
+
+}
+
+
+        // Display results.
+
+        renderResults(data);
+
+
+      } catch (error) {
+
+        showMessage(
+          error.message
+          || "Unable to complete the request. Check your connection and try again.",
+          "error"
+        );
+
+
+      } finally {
+
+        // Restore button.
+
+        analyzeButton.disabled = false;
+
+        analyzeButton.textContent =
+          "Check this claim →";
+
+
+        resultBox.setAttribute(
+          "aria-busy",
+          "false"
+        );
+
+      }
+
+    }
+
+
+    // ----------------------------------------
+    // 5.9. Button click event
+    // ----------------------------------------
+
+    analyzeButton.addEventListener(
+      "click",
+      analyzeClaim
+    );
+
+
+    // ----------------------------------------
+    // 5.10. Ctrl + Enter shortcut
+    // ----------------------------------------
+
+    claimInput.addEventListener(
+      "keydown",
+      event => {
+
+        if (
+          (event.ctrlKey || event.metaKey)
+          && event.key === "Enter"
+        ) {
+
+          analyzeClaim();
+
+        }
+
+      }
+    );
+
+    // Initialize character counter.
+
+    updateCharacterCount();
+
+
+  </script>
+
+</body>
+</html>
